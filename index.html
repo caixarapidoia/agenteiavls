@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Agente24hrs</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --preto:#080C10;
+  --ciano:#00D4FF;
+  --cinza:#A0AAB8;
+  --verde:#00E676;
+  --amarelo:#FFD600;
+  --fonte:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;
+}
+html,body{
+  height:100%;
+  font-family:var(--fonte);
+  background:var(--preto);
+  color:#fff;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.hd{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:52px;display:flex;align-items:center;justify-content:center;
+  background:rgba(8,12,16,.92);
+  border-bottom:1px solid rgba(0,212,255,.08);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.hd-logo{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.hd-logo span{color:var(--ciano)}
+.prog{position:fixed;top:52px;left:0;right:0;z-index:99;height:2px;background:rgba(255,255,255,.06)}
+.prog-bar{height:100%;background:var(--ciano);transition:width .4s ease;width:0}
+.tela{display:none;min-height:100vh;padding-top:52px}
+.tela.on{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.box{width:100%;max-width:520px;margin:0 auto;padding:40px 20px}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ciano);background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);padding:5px 14px;border-radius:100px;margin-bottom:20px}
+h1{font-size:clamp(26px,6vw,40px);font-weight:700;line-height:1.15;letter-spacing:-.5px;margin-bottom:12px}
+h1 em,h2 em{font-style:normal;color:var(--ciano)}
+h2{font-size:clamp(20px,5vw,28px);font-weight:700;line-height:1.2;letter-spacing:-.4px;margin-bottom:28px}
+.sub{font-size:15px;color:var(--cinza);line-height:1.65;font-weight:300;margin-bottom:32px}
+.step{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ciano);opacity:.6;margin-bottom:10px}
+.btn{display:block;width:100%;font-family:var(--fonte);font-size:15px;font-weight:400;padding:16px 18px;border-radius:6px;border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:all .18s;text-align:left;background:rgba(255,255,255,.04);color:#fff;margin-bottom:10px}
+.btn:hover,.btn.sel{background:rgba(0,212,255,.08);border-color:rgba(0,212,255,.35);color:var(--ciano)}
+.btn-cta{display:block;width:100%;text-align:center;font-family:var(--fonte);font-size:15px;font-weight:600;padding:17px 20px;border-radius:5px;border:none;background:var(--ciano);color:#080C10;cursor:pointer;transition:all .18s;text-decoration:none;box-shadow:0 0 24px rgba(0,212,255,.25)}
+.btn-cta:hover{background:#fff;box-shadow:0 0 40px rgba(0,212,255,.4)}
+
+/* ENTRADA */
+.thumb{position:relative;width:100%;max-width:300px;aspect-ratio:9/16;margin:0 auto 24px;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#0a1628,#0d2040);border:1px solid rgba(0,212,255,.15);box-shadow:0 0 36px rgba(0,212,255,.1);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.play-btn{width:68px;height:68px;border-radius:50%;background:var(--ciano);display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(0,212,255,.4);transition:transform .2s}
+.thumb:hover .play-btn{transform:scale(1.08)}
+.play-btn svg{margin-left:4px}
+.thumb-label{font-size:13px;color:rgba(255,255,255,.4);letter-spacing:.3px}
+.ondas{display:flex;gap:3px;align-items:flex-end;margin-top:4px}
+.ondas span{width:3px;border-radius:2px;background:rgba(0,212,255,.3)}
+
+/* PLAYER */
+.pw{position:relative;width:100%;max-width:300px;aspect-ratio:9/16;margin:0 auto 16px;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 32px rgba(0,212,255,.1)}
+.pw iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.ovr{position:absolute;inset:0;z-index:10;cursor:default}
+.fim{display:none;position:absolute;inset:0;z-index:20;background:rgba(8,12,16,.88);flex-direction:column;align-items:center;justify-content:center;gap:14px;backdrop-filter:blur(4px)}
+.fim p{font-size:13px;color:rgba(255,255,255,.4)}
+.btn-rp{display:flex;align-items:center;gap:8px;background:transparent;border:1px solid rgba(0,212,255,.4);color:var(--ciano);font-family:var(--fonte);font-size:13px;font-weight:600;padding:10px 20px;border-radius:100px;cursor:pointer;transition:background .18s}
+.btn-rp:hover{background:rgba(0,212,255,.1)}
+.vcta{display:none;text-align:center;margin-top:8px}
+.vcta p{font-size:13px;color:var(--cinza);margin-bottom:12px;font-weight:300}
+
+/* ANÁLISE */
+.ac{text-align:center;padding:16px 0}
+.ac h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.ac p{font-size:13px;color:var(--cinza);margin-bottom:32px;font-weight:300}
+.bw{height:5px;background:rgba(255,255,255,.07);border-radius:3px;margin-bottom:10px;overflow:hidden}
+.bf{height:100%;border-radius:3px;background:var(--ciano);width:0;transition:width .7s ease}
+.pct{font-size:36px;font-weight:700;color:var(--ciano);letter-spacing:-1px;margin-bottom:2px}
+.pl{font-size:12px;color:var(--cinza);font-weight:300;margin-bottom:28px}
+.ai{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;color:var(--cinza);opacity:0;transform:translateY(6px);transition:all .35s}
+.ai.on{opacity:1;transform:translateY(0)}
+.ic{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;background:rgba(255,255,255,.06);color:var(--cinza)}
+.ic.ok{background:rgba(0,230,118,.14);color:var(--verde)}
+
+/* OFERTA */
+.badge{display:inline-block;background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.3);color:var(--verde);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:5px 14px;border-radius:100px;margin-bottom:20px}
+.pfil{font-size:13px;color:var(--cinza);line-height:1.7;font-weight:300;padding:16px 18px;margin-bottom:28px;background:rgba(255,255,255,.03);border-left:2px solid var(--ciano);border-radius:0 4px 4px 0}
+.oferta{background:linear-gradient(135deg,rgba(14,79,216,.14),rgba(0,212,255,.04));border:1px solid rgba(0,212,255,.18);border-radius:10px;padding:28px 20px;margin-bottom:14px;text-align:center}
+.de{font-size:13px;color:var(--cinza);text-decoration:line-through;margin-bottom:4px}
+.por{font-size:50px;font-weight:700;letter-spacing:-2px;line-height:1;margin-bottom:4px}
+.por sup{font-size:20px;color:var(--ciano);vertical-align:super}
+.por-l{font-size:11px;color:var(--cinza);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px;font-weight:500}
+.inc{text-align:left;margin-bottom:20px;display:flex;flex-direction:column;gap:8px}
+.inc-i{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--cinza)}
+.inc-i::before{content:'✓';color:var(--ciano);font-weight:700;flex-shrink:0}
+.seg{font-size:11px;color:var(--cinza);opacity:.4;margin-top:10px}
+.bump{border:1px dashed rgba(255,214,0,.3);background:rgba(255,214,0,.02);border-radius:8px;padding:20px;margin-bottom:14px}
+.bt{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--amarelo);margin-bottom:8px}
+.bti{font-size:14px;font-weight:600;margin-bottom:6px}
+.bd{font-size:12px;color:var(--cinza);line-height:1.6;font-weight:300;margin-bottom:10px}
+.bp{font-size:15px;font-weight:700;color:var(--amarelo)}
+.gar{display:flex;align-items:center;gap:14px;padding:18px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);margin-bottom:40px}
+.gi{font-size:30px;flex-shrink:0}
+.gt{font-size:13px;font-weight:600;margin-bottom:3px}
+.gd{font-size:12px;color:var(--cinza);line-height:1.5;font-weight:300}
+
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fade{animation:up .38s ease both}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <p class="hd-logo">Agente<span>24hrs</span></p>
+</header>
+<div class="prog"><div class="prog-bar" id="pb"></div></div>
+
+<!-- T0: ENTRADA -->
+<section class="tela on" id="t0">
+  <div class="box fade">
+    <div class="tag">Agente24hrs</div>
+    <h1>Como ganhar de <em>R$500 a R$2.000</em> vendendo agentes de IA</h1>
+    <p class="sub">Assista ao vídeo e descubra como entrar nesse mercado mesmo sem experiência técnica.</p>
+    <div class="thumb" onclick="entrar()">
+      <div class="play-btn">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M8 5L19 12L8 19V5Z" fill="#080C10"/></svg>
+      </div>
+      <p class="thumb-label">▶ Clique para assistir · 1:55</p>
+      <div class="ondas">
+        <span style="height:7px"></span><span style="height:13px"></span>
+        <span style="height:19px"></span><span style="height:13px"></span>
+        <span style="height:7px"></span>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--cinza);opacity:.4;text-align:center">🔒 Sem cadastro · Acesso gratuito</p>
+  </div>
+</section>
+
+<!-- T1: VSL -->
+<section class="tela" id="t1">
+  <div class="box">
+    <div class="pw">
+      <iframe id="vimeo" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <div class="ovr" id="ovr"></div>
+      <div class="fim" id="fim">
+        <p>Vídeo concluído</p>
+        <button class="btn-rp" onclick="replay()">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M8 5L19 12L8 19V5Z" fill="#00D4FF"/></svg>
+          Assistir novamente
+        </button>
+      </div>
+    </div>
+    <div class="vcta" id="vcta">
+      <p>Quer saber se você está pronto para começar?</p>
+      <button class="btn-cta" onclick="ir('t2',20)">Fazer análise de perfil gratuita</button>
+    </div>
+  </div>
+</section>
+
+<!-- T2: P1 -->
+<section class="tela" id="t2">
+  <div class="box fade">
+    <p class="step">Pergunta 1 de 3</p>
+    <h2>Qual é a sua situação atual com renda digital?</h2>
+    <button class="btn" onclick="resp(this,'t3',45)">Nunca tentei nada ainda</button>
+    <button class="btn" onclick="resp(this,'t3',45)">Já tentei mas não consegui resultado</button>
+    <button class="btn" onclick="resp(this,'t3',45)">Tenho alguma renda mas quero escalar</button>
+    <button class="btn" onclick="resp(this,'t3',45)">Trabalho no digital mas quero serviço novo</button>
+  </div>
+</section>
+
+<!-- T3: P2 -->
+<section class="tela" id="t3">
+  <div class="box fade">
+    <p class="step">Pergunta 2 de 3</p>
+    <h2>Quanto tempo você consegue dedicar por dia?</h2>
+    <button class="btn" onclick="resp(this,'t4',65)">Menos de 1 hora</button>
+    <button class="btn" onclick="resp(this,'t4',65)">Entre 1 e 2 horas</button>
+    <button class="btn" onclick="resp(this,'t4',65)">Entre 2 e 4 horas</button>
+    <button class="btn" onclick="resp(this,'t4',65)">Mais de 4 horas</button>
+  </div>
+</section>
+
+<!-- T4: P3 -->
+<section class="tela" id="t4">
+  <div class="box fade">
+    <p class="step">Pergunta 3 de 3</p>
+    <h2>O que mais te impede de começar hoje?</h2>
+    <button class="btn" onclick="resp(this,'t5',85)">Falta de conhecimento técnico</button>
+    <button class="btn" onclick="resp(this,'t5',85)">Medo de investir sem garantia</button>
+    <button class="btn" onclick="resp(this,'t5',85)">Não sei como encontrar clientes</button>
+    <button class="btn" onclick="resp(this,'t5',85)">Nada — só preciso do passo a passo</button>
+  </div>
+</section>
+
+<!-- T5: ANÁLISE -->
+<section class="tela" id="t5">
+  <div class="box">
+    <div class="ac">
+      <h3>Analisando seu perfil...</h3>
+      <p>Identificando seu ponto de entrada ideal</p>
+      <div class="bw"><div class="bf" id="bf"></div></div>
+      <div class="pct" id="pct">0%</div>
+      <div class="pl" id="pl">Verificando compatibilidade...</div>
+      <div>
+        <div class="ai" id="ai1"><div class="ic" id="ic1">—</div><span>Verificando nível de experiência</span></div>
+        <div class="ai" id="ai2"><div class="ic" id="ic2">—</div><span>Calculando disponibilidade de tempo</span></div>
+        <div class="ai" id="ai3"><div class="ic" id="ic3">—</div><span>Identificando principais obstáculos</span></div>
+        <div class="ai" id="ai4"><div class="ic" id="ic4">—</div><span>Mapeando oportunidades no perfil</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- T6: RESULTADO -->
+<section class="tela" id="t6">
+  <div class="box fade">
+    <div class="badge">Análise concluída</div>
+    <h2>Seu perfil é <em>compatível</em> com o mercado de agentes de IA</h2>
+    <div class="pfil">Independente do seu nível atual, o mercado de agentes de IA para WhatsApp é acessível para quem tem disposição de seguir um passo a passo. O Agente24hrs foi desenvolvido exatamente para o seu perfil — do zero ao primeiro cliente, sem precisar de conhecimento técnico prévio.</div>
+    <div class="oferta">
+      <p class="de">De R$97,00</p>
+      <p class="por"><sup>R$</sup>27<sup style="font-size:24px">,00</sup></p>
+      <p class="por-l">pagamento único · acesso vitalício</p>
+      <div class="inc">
+        <div class="inc-i">Guia Agente24hrs em PDF — 10 capítulos</div>
+        <div class="inc-i">Script de vendas pronto para usar</div>
+        <div class="inc-i">3 modelos de precificação inclusos</div>
+        <div class="inc-i">Acesso vitalício com atualizações</div>
+        <div class="inc-i">Garantia incondicional de 7 dias</div>
+      </div>
+      <a href="SEU_LINK_HOTMART_AQUI" class="btn-cta">Quero acesso agora — R$27,00</a>
+      <p class="seg">🔒 Pagamento seguro via Hotmart · Pix, cartão ou boleto</p>
+    </div>
+    <div class="bump">
+      <p class="bt">Oferta especial</p>
+      <p class="bti">🤖 Template do Agente Pronto no N8N</p>
+      <p class="bd">Fluxo completo já montado — importe no N8N e entregue ao cliente em minutos.</p>
+      <p class="bp">+ R$19,90 no checkout</p>
+    </div>
+    <div class="gar">
+      <div class="gi">🛡️</div>
+      <div>
+        <p class="gt">Garantia de 7 dias</p>
+        <p class="gd">Se não ficar satisfeito, devolvemos 100% do valor. Sem perguntas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+var VID='1184939073', VH='95be98ab21';
+var sdk=false, _p=null, _fim=false, _ut=0, _tol=3, _mon=null;
+
+// Carrega SDK Vimeo
+(function(){var s=document.createElement('script');s.src='https://player.vimeo.com/api/player.js';s.onload=function(){sdk=true};document.head.appendChild(s)})();
+
+function criarPlayer(){
+  var ifr=document.getElementById('vimeo');
+  ifr.src='https://player.vimeo.com/video/'+VID+'?h='+VH+'&autoplay=1&muted=0&loop=0&title=0&byline=0&portrait=0&controls=1&dnt=1';
+  var t=setInterval(function(){
+    if(!sdk)return;
+    clearInterval(t);
+    _p=new Vimeo.Player(ifr);
+    _fim=false;_ut=0;
+    _mon=setInterval(function(){
+      if(!_p||_fim)return;
+      _p.getCurrentTime().then(function(ct){
+        if(ct-_ut>_tol){_p.setCurrentTime(_ut);}else{_ut=ct;}
+      });
+    },600);
+    _p.on('pause',function(){if(_fim)return;setTimeout(function(){if(_p&&!_fim)_p.play();},200);});
+    _p.on('ended',function(){
+      _fim=true;clearInterval(_mon);_p.pause();
+      document.getElementById('fim').style.display='flex';
+      document.getElementById('ovr').style.display='none';
+      var c=document.getElementById('vcta');c.style.display='block';
+      setTimeout(function(){c.scrollIntoView({behavior:'smooth',block:'center'});},350);
+    });
+  },150);
+}
+
+function replay(){
+  _fim=false;_ut=0;
+  document.getElementById('fim').style.display='none';
+  document.getElementById('ovr').style.display='block';
+  document.getElementById('vcta').style.display='none';
+  if(_p){_p.setCurrentTime(0).then(function(){_p.play();});}
+  _mon=setInterval(function(){
+    if(!_p||_fim)return;
+    _p.getCurrentTime().then(function(ct){
+      if(ct-_ut>_tol){_p.setCurrentTime(_ut);}else{_ut=ct;}
+    });
+  },600);
+}
+
+function entrar(){trocar('t1',8);setTimeout(criarPlayer,350);}
+
+function ir(id,prog){
+  if(_p){_p.pause();_fim=true;clearInterval(_mon);}
+  trocar(id,prog);
+}
+
+function resp(btn,prox,prog){btn.classList.add('sel');setTimeout(function(){ir(prox,prog);},280);}
+
+function trocar(id,prog){
+  document.querySelectorAll('.tela').forEach(function(t){t.classList.remove('on');});
+  document.getElementById(id).classList.add('on');
+  document.getElementById('pb').style.width=prog+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='t5')analise();
+}
+
+function analise(){
+  var e=[
+    {p:25,l:'Verificando nível de experiência...',i:1},
+    {p:55,l:'Calculando disponibilidade de tempo...',i:2},
+    {p:78,l:'Identificando obstáculos...',i:3},
+    {p:96,l:'Mapeando oportunidades...',i:4},
+    {p:100,l:'Análise concluída!',i:null},
+  ];
+  var idx=0;
+  var tick=setInterval(function(){
+    if(idx>=e.length){clearInterval(tick);setTimeout(function(){trocar('t6',100);},500);return;}
+    var x=e[idx];
+    document.getElementById('bf').style.width=x.p+'%';
+    document.getElementById('pct').textContent=x.p+'%';
+    document.getElementById('pl').textContent=x.l;
+    if(x.i){
+      document.getElementById('ai'+x.i).classList.add('on');
+      setTimeout(function(n){return function(){var ic=document.getElementById('ic'+n);ic.textContent='✓';ic.classList.add('ok');};}(x.i),550);
+    }
+    idx++;
+  },950);
+}
+</script>
+</body>
+</html>
